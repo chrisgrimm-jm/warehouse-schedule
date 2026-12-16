@@ -154,6 +154,12 @@
 </div>
 
 <div class="panel">
+  <h2>Schedule Date</h2>
+  <input type="date" id="schedDate" style="max-width:220px" onchange="schedDate=this.value; save()">
+  <div class="sub" style="margin:8px 0 0">Times below count down to this day. Leave blank to use today.</div>
+</div>
+
+<div class="panel">
   <h2>Add Item</h2>
   <div class="add-grid" style="grid-template-columns:180px 90px 1fr 1fr">
     <div>
@@ -291,15 +297,18 @@ const kindOf = i => i.kind || 'game';
 const sectionLabel = i => i.kind === 'custom' ? i.label : SECTION_LABELS[i.kind];
 
 let items = [];
+let schedDate = '';
 
 ref.on('value', snap => {
   const val = snap.val();
   items = val && val.items ? (Array.isArray(val.items) ? val.items : Object.values(val.items)) : [];
+  schedDate = (val && val.date) || '';
+  document.getElementById('schedDate').value = schedDate;
   render();
 });
 
 function save() {
-  ref.set({ items, updatedAt: Date.now() });
+  ref.set({ items, date: schedDate, updatedAt: Date.now() });
 }
 
 function moveItem(id, dir) {

@@ -139,16 +139,19 @@ const fbKey = t => t.trim().replace(/[.#$\[\]\/\s]+/g, '-');
 const ref = _db.ref('warehouse-schedule/' + fbKey(topic) + '/state');
 
 let items = [];
+let schedDate = '';
 
 ref.on('value', snap => {
   const val = snap.val();
   items = val && val.items ? (Array.isArray(val.items) ? val.items : Object.values(val.items)) : [];
+  schedDate = (val && val.date) || '';
   render();
 });
 
 function timeToday(hhmm) {
   const [h, m] = hhmm.split(':').map(Number);
   const d = new Date();
+  if (schedDate) { const [y, mo, da] = schedDate.split('-').map(Number); d.setFullYear(y, mo - 1, da); }
   d.setHours(h, m, 0, 0);
   return d;
 }
